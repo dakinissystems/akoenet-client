@@ -153,3 +153,50 @@ async function logoutIdp(refreshToken) {
     /* best effort */
   }
 }
+
+/**
+ * Step-up via platform Auth. Returns reauthToken or '' if IdP session unavailable.
+ * Caller should fall back to local X-Confirm-Password when empty.
+ */
+export async function reauthViaIdp(password) {
+  const base = getIdpAuthUrl()
+  if (!base) return ''
+  const access = await ensureIdpAccessToken()
+  if (!access) return ''
+  const res = await fetch(`${base}/auth/reauth`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${access}`,
+    },
+    body: JSON.stringify({ password }),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    const err = new Error(data.error || 'IdP reauth failed')
+    err.response = { status: res.status, data }
+    throw err
+  }
+  return String(data.reauthToken || '')
+}
+
+/**
+ * Build headers for GDPR export/erase: prefer platform reauth proof, else confirm password.
+ */
+export async function buildSensitiveOpHeaders(password) {
+  const pwd = String(password || '').trim()
+  if (!pwd) {
+    const err = new Error('password_required')
+    err.code = 'password_required'
+    throw err
+  }
+  try {
+    const reauthToken = await reauthViaIdp(pwd)
+    if (reauthToken) return { 'X-Reauth-Token': reauthToken }
+  } catch (err) {
+    const code = err.response?.data?.code
+    if (code === 'reauth_password_unavailable') throw err
+    /* fall through to local confirm */
+  }
+  return { 'X-Confirm-Password': pwd }
+}

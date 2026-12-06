@@ -372,6 +372,8 @@ export default {
       preparingExport: 'Preparing…',
       exportDone: 'Data export downloaded.',
       exportFail: 'Could not download your data export.',
+      reauthPrompt: 'Confirm your password to continue',
+      reauthRequired: 'Password is required for this action.',
       dangerZone: 'Danger zone',
       eraseLabel: 'Erase my account',
       eraseHint:
