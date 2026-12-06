@@ -87,6 +87,7 @@
     "react-router": "7.18.5",
     "follow-redirects": "1.16.3",
     "tar": "7.5.23",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "ws": "8.23.1"
   }
 }
