@@ -374,6 +374,8 @@ export default {
       preparingExport: 'Preparando…',
       exportDone: 'Exportación descargada.',
       exportFail: 'No se pudo descargar la exportación.',
+      reauthPrompt: 'Confirma tu contraseña para continuar',
+      reauthRequired: 'Se necesita la contraseña para esta acción.',
       dangerZone: 'Zona de peligro',
       eraseLabel: 'Borrar mi cuenta',
       eraseHint:

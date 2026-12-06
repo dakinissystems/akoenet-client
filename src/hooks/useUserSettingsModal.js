@@ -19,6 +19,7 @@ import {
 } from '../lib/themePreferences'
 import { isTauri } from '../lib/isTauri'
 import { getVoiceStorageKey, toNullable, urlBase64ToUint8Array } from '../lib/userSettingsHelpers'
+import { buildSensitiveOpHeaders } from '../services/idp-auth'
 
 export function useUserSettingsModal({ open, onClose, initialSection = 'profile' }) {
   const { t } = useTranslation()
@@ -210,11 +211,21 @@ export function useUserSettingsModal({ open, onClose, initialSection = 'profile'
   )
 
   async function downloadMyData() {
+    const password = window.prompt(t('userSettings.account.reauthPrompt'))
+    if (password == null) return
+    if (!String(password).trim()) {
+      setError(t('userSettings.account.reauthRequired'))
+      return
+    }
     setExportBusy(true)
     setError('')
     setInfo('')
     try {
-      const { data } = await api.get('/auth/me/export', { responseType: 'blob' })
+      const stepUp = await buildSensitiveOpHeaders(password)
+      const { data } = await api.get('/auth/me/export', {
+        responseType: 'blob',
+        headers: stepUp,
+      })
       const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/json' })
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -235,11 +246,25 @@ export function useUserSettingsModal({ open, onClose, initialSection = 'profile'
       setError(t('userSettings.account.eraseConfirmError'))
       return
     }
+    const password = window.prompt(t('userSettings.account.reauthPrompt'))
+    if (password == null) return
+    if (!String(password).trim()) {
+      setError(t('userSettings.account.reauthRequired'))
+      return
+    }
     setEraseBusy(true)
     setError('')
     setInfo('')
     try {
-      await api.delete('/auth/me', { data: { reason: 'User requested self-service account erasure (Settings).' } })
+      const stepUp = await buildSensitiveOpHeaders(password)
+      await api.delete('/auth/me', {
+        data: {
+          reason: 'User requested self-service account erasure (Settings).',
+          password: String(password).trim(),
+          reauthToken: stepUp['X-Reauth-Token'] || undefined,
+        },
+        headers: stepUp,
+      })
       onClose()
       signOut()
     } catch {
