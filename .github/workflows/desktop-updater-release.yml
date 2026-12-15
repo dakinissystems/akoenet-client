@@ -21,6 +21,7 @@ concurrency:
 
 permissions:
   contents: write
+  packages: read
 
 jobs:
   build-windows:
@@ -37,7 +38,9 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: "22"
-          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@dakinissystems"
+          # No package-lock.json in this repo — do not set cache: npm (setup-node fails).
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -47,8 +50,17 @@ jobs:
         with:
           workspaces: src-tauri -> target
 
+      - name: Ensure npm with edgesOut fix
+        run: npm install -g npm@11.6.2
+
       - name: Install frontend deps
-        run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
+          npm install --no-audit --no-fund
 
       - name: Verify version sync
         run: npm run verify-versions
