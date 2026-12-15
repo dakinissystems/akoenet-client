@@ -144,6 +144,15 @@ export function useAuthBootstrap() {
   }, [refreshUser])
 
   useEffect(() => {
+    const onRevoked = () => {
+      writeSessionExpiredNotice()
+      clearLocalSession()
+    }
+    window.addEventListener('akoenet:session-revoked', onRevoked)
+    return () => window.removeEventListener('akoenet:session-revoked', onRevoked)
+  }, [clearLocalSession])
+
+  useEffect(() => {
     const onSessionLost = () => {
       disconnectAkoeNet()
       setSession((s) => ({ ...s, user: null, loading: false, serverUnreachable: false }))

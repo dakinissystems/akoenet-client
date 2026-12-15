@@ -1,6 +1,7 @@
 import { io } from 'socket.io-client'
 import { getSocketIoOrigin } from '../lib/apiBase'
 import { getAccessToken, setAccessToken } from './session-store'
+import { ensureIdpAccessToken } from './idp-auth'
 
 let socket = null
 
@@ -14,7 +15,10 @@ export function connectAkoeNet(token) {
   socket = io(getSocketIoOrigin(), {
     path: '/socket.io/',
     auth: (cb) => {
-      cb({ token: getAccessToken() || '' })
+      Promise.resolve()
+        .then(() => ensureIdpAccessToken())
+        .then((actor) => cb({ token: getAccessToken() || '', actor: actor || '' }))
+        .catch(() => cb({ token: getAccessToken() || '' }))
     },
     autoConnect: true,
     transports: ['websocket', 'polling'],
@@ -22,6 +26,11 @@ export function connectAkoeNet(token) {
     reconnectionAttempts: Infinity,
     reconnectionDelay: 1000,
     reconnectionDelayMax: 10_000,
+  })
+  socket.on('session:revoked', () => {
+    socket.io.reconnection(false)
+    socket.disconnect()
+    window.dispatchEvent(new CustomEvent('akoenet:session-revoked'))
   })
   return socket
 }
