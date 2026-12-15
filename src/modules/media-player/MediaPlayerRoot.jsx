@@ -9,6 +9,7 @@ import { LibraryWindow } from "./components/LibraryWindow.jsx";
 import { VisualizerWindow } from "./components/VisualizerWindow.jsx";
 import { FriendsListeningPanel } from "./components/FriendsListeningPanel.jsx";
 import { MiniPlayer } from "./components/MiniPlayer.jsx";
+import { MobileMediaLayout } from "./components/MobileMediaLayout.jsx";
 import { WindowFrame } from "./components/WindowFrame.jsx";
 import { SkinRenderer } from "./components/SkinRenderer.jsx";
 import { SkinPicker } from "./components/SkinPicker.jsx";
@@ -25,6 +26,11 @@ import {
 import "./styles/media-player.css";
 
 export default function MediaPlayerRoot() {
+  useEffect(() => {
+    document.body.classList.add("dmp-media-route");
+    return () => document.body.classList.remove("dmp-media-route");
+  }, []);
+
   return (
     <PlayerProvider>
       <SkinRenderer>
@@ -204,10 +210,21 @@ function MediaPlayerDesktop() {
     return map;
   }, [player, playlist, equalizer, visualizer.analyser, toggleWindow]);
 
+  if (narrow && !compact) {
+    return (
+      <MobileMediaLayout
+        player={player}
+        playlist={playlist}
+        equalizer={equalizer}
+        onToggleCompact={() => setCompact(true)}
+      />
+    );
+  }
+
   if (compact) {
     return (
       <div className={`dmp-desktop dmp-desktop--compact${narrow ? " dmp-desktop--narrow" : ""}`}>
-        <div className="dmp-toolbar">
+        <div className="dmp-toolbar dmp-toolbar--safe">
           <button
             type="button"
             className="dmp-toolbar__btn dmp-toolbar__back"
@@ -228,8 +245,8 @@ function MediaPlayerDesktop() {
   }
 
   return (
-    <div className={`dmp-desktop${narrow ? " dmp-desktop--narrow" : ""}`} ref={desktopRef}>
-      <div className="dmp-toolbar">
+    <div className="dmp-desktop" ref={desktopRef}>
+      <div className="dmp-toolbar dmp-toolbar--safe">
         <button
           type="button"
           className="dmp-toolbar__btn dmp-toolbar__back"
@@ -249,20 +266,12 @@ function MediaPlayerDesktop() {
           ) : null}
         </div>
         <SkinPicker />
-        {!narrow ? (
-          <>
-            <button type="button" className="dmp-toolbar__btn" onClick={applyStackLayout} title={STRINGS.layoutStack}>
-              ⊟ {STRINGS.layoutStack}
-            </button>
-            <button type="button" className="dmp-toolbar__btn" onClick={resetLayout} title={STRINGS.layoutGrid}>
-              ⊞ {STRINGS.layoutGrid}
-            </button>
-          </>
-        ) : (
-          <button type="button" className="dmp-toolbar__btn" onClick={() => setCompact(true)} title={STRINGS.miniPlayer}>
-            {STRINGS.miniPlayer}
-          </button>
-        )}
+        <button type="button" className="dmp-toolbar__btn" onClick={applyStackLayout} title={STRINGS.layoutStack}>
+          ⊟ {STRINGS.layoutStack}
+        </button>
+        <button type="button" className="dmp-toolbar__btn" onClick={resetLayout} title={STRINGS.layoutGrid}>
+          ⊞ {STRINGS.layoutGrid}
+        </button>
         {WINDOW_REGISTRY.map((w) => (
           <button key={w.id} type="button" className="dmp-toolbar__btn" onClick={() => toggleWindow(w.id)}>
             {windowTitle(w.id)}
@@ -281,7 +290,7 @@ function MediaPlayerDesktop() {
             rect={w.rect}
             zIndex={w.zIndex}
             focused={focusedId === w.id}
-            interactionLocked={narrow}
+            interactionLocked={false}
             onFocus={() => focus(w.id)}
             onMove={(r) => moveWindow(w.id, r)}
             onMoveEnd={(r) => finishMove(w.id, r)}

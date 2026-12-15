@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#1F8D83</color>
+    <color name="colorPrimaryDark">#0A121B</color>
+    <color name="colorAccent">#2DD4BF</color>
+    <color name="akoenetStatusBar">#0A121B</color>
+    <color name="akoenetNavigationBar">#0C1218</color>
+</resources>

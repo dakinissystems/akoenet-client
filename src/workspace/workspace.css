@@ -1,7 +1,7 @@
 .ws-fab {
   position: fixed;
-  right: 1rem;
-  bottom: 1rem;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   z-index: 900;
   width: 2.75rem;
   height: 2.75rem;
@@ -12,6 +12,18 @@
   font-size: 1rem;
   cursor: pointer;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Clear mobile bottom nav + system inset when present */
+@media (max-width: 720px) {
+  .ws-fab {
+    bottom: calc(var(--mobile-bottom-nav-height, 4.25rem) + env(safe-area-inset-bottom, 0px) + 0.5rem);
+  }
+
+  /* Media player owns the chrome — hide redundant purple FAB */
+  body.dmp-media-route .ws-fab {
+    display: none;
+  }
 }
 
 .ws-cmdk {
