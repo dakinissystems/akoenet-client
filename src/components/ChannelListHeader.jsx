@@ -19,10 +19,11 @@ export default function ChannelListHeader({
   onLogout,
   exportChannelId = null,
   onExportChannelHistory = exportChannelHistory,
+  compact = false,
   t,
 }) {
   return (
-    <header className="channel-header">
+    <header className={`channel-header${compact ? ' channel-header--compact' : ''}`}>
       <div className="channel-server-bar">
         <button
           type="button"
@@ -42,18 +43,20 @@ export default function ChannelListHeader({
           </span>
           <span className="channel-server-chevron" aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          className="channel-server-toolbar-btn"
-          title={t('channelList.serverInviteOverview')}
-          onClick={() => onOpenServerSettings?.()}
-        >
-          +
-        </button>
+        {!compact ? (
+          <button
+            type="button"
+            className="channel-server-toolbar-btn"
+            title={t('channelList.serverInviteOverview')}
+            onClick={() => onOpenServerSettings?.()}
+          >
+            +
+          </button>
+        ) : null}
       </div>
       <div className="channel-header-row">
         <div className="channel-header-leading">
-          <AppChromeToolbar />
+          {!compact ? <AppChromeToolbar /> : null}
           <div className="user-bar" ref={userMenuRef}>
             <button
               type="button"

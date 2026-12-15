@@ -106,6 +106,7 @@ export function useServerView() {
   const [serverSettingsOpen, setServerSettingsOpen] = useState(false)
   const [channelSettingsOpen, setChannelSettingsOpen] = useState(false)
   const [membersDrawerOpen, setMembersDrawerOpen] = useState(false)
+  const [channelsDrawerOpen, setChannelsDrawerOpen] = useState(false)
   const [serverOwnerId, setServerOwnerId] = useState(null)
   const showInlineMembersPanel = useShowInlineMembersPanel()
   const membersAutoCloseTimerRef = useRef(null)
@@ -126,6 +127,22 @@ export function useServerView() {
     clearMembersAutoCloseTimer()
     setMembersDrawerOpen(true)
   }, [clearMembersAutoCloseTimer])
+
+  const closeChannelsDrawer = useCallback(() => {
+    setChannelsDrawerOpen(false)
+  }, [])
+
+  const openChannelsDrawer = useCallback(() => {
+    setChannelsDrawerOpen(true)
+  }, [])
+
+  const selectChannelFromDrawer = useCallback(
+    (channelId) => {
+      setActiveChannelId(channelId)
+      setChannelsDrawerOpen(false)
+    },
+    [setActiveChannelId]
+  )
 
   const refreshServerList = useCallback(async () => {
     if (Number.isNaN(id)) return
@@ -790,6 +807,10 @@ export function useServerView() {
     membersDrawerOpen,
     closeMembersPanel,
     openMembersPanel,
+    channelsDrawerOpen,
+    closeChannelsDrawer,
+    openChannelsDrawer,
+    selectChannelFromDrawer,
     voicePresence,
     voiceScreenSharingUserIds,
     rtcVoiceChannelId,

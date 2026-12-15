@@ -37,6 +37,7 @@ export default function ChannelList({
   voiceScreenSharingUserIds = EMPTY_SCREEN_SHARING_IDS,
   voiceSidebarControls = null,
   exportChannelId = null,
+  compactHeader = false,
 }) {
   const { t } = useTranslation()
 
@@ -156,7 +157,7 @@ export default function ChannelList({
   }
 
   return (
-    <aside className="channel-column">
+    <aside className={`channel-column${compactHeader ? ' channel-column--drawer' : ''}`}>
       <ChannelListHeader
         serverName={serverName}
         serverTag={serverTag}
@@ -174,6 +175,7 @@ export default function ChannelList({
         onLogout={onLogout}
         exportChannelId={exportChannelId}
         onExportChannelHistory={exportChannelHistory}
+        compact={compactHeader}
         t={t}
       />
       <SchedulerUpcomingWidget streamerUsername={schedulerStreamerUsername} />
