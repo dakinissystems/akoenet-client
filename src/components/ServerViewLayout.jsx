@@ -3,6 +3,8 @@ import ChannelList from './ChannelList'
 import Chat from './Chat'
 import MembersPanel from './MembersPanel'
 import MembersDrawer from './MembersDrawer'
+import ChannelsDrawer from './ChannelsDrawer'
+import MobileBottomNav from './MobileBottomNav'
 import UserSettingsModal from './UserSettingsModal'
 import ServerSettingsModal from './ServerSettingsModal'
 import ChannelSettingsModal from './ChannelSettingsModal'
@@ -15,7 +17,8 @@ export default function ServerViewLayout(props) {
     createCategory, deleteCategory, deleteChannel, moveChannel, moveCategory, collapsedCategories,
     toggleCategoryCollapse, userSettingsOpen, setUserSettingsOpen, userSettingsSection, setUserSettingsSection,
     serverSettingsOpen, setServerSettingsOpen, channelSettingsOpen, setChannelSettingsOpen,
-    membersDrawerOpen, closeMembersPanel, openMembersPanel, voicePresence, voiceScreenSharingUserIds,
+    membersDrawerOpen, closeMembersPanel, openMembersPanel, channelsDrawerOpen, closeChannelsDrawer,
+    openChannelsDrawer, selectChannelFromDrawer, voicePresence, voiceScreenSharingUserIds,
     rtcVoiceChannelId, rtcVoiceChannelMeta, rtcVoiceConnectedCount, handleVoiceSessionChange,
     registerVoiceSidebarControls, voiceSidebarControls,
     connectedUserIds, activityByUserId, gameRanking, serverOwnerId, refreshServerMembers, refreshServerList,
@@ -55,10 +58,41 @@ export default function ServerViewLayout(props) {
     )
   }
 
+  const channelListProps = {
+    serverName,
+    serverTag,
+    categories,
+    channels,
+    activeChannelId,
+    onCreateChannel: createChannel,
+    onCreateCategory: createCategory,
+    onDeleteCategory: deleteCategory,
+    onDeleteChannel: deleteChannel,
+    onMoveChannel: moveChannel,
+    onMoveCategory: moveCategory,
+    collapsedCategories,
+    onToggleCategory: toggleCategoryCollapse,
+    user,
+    onLogout: signOut,
+    onOpenUserSettings: () => {
+      setUserSettingsSection('profile')
+      setUserSettingsOpen(true)
+    },
+    onOpenServerSettings: () => setServerSettingsOpen(true),
+    onOpenAdminDashboard: () => navigate('/admin'),
+    onSetAppearOnline: setAppearOnline,
+    schedulerStreamerUsername: import.meta.env.VITE_SCHEDULER_STREAMER_USERNAME,
+    voicePresence,
+    voiceScreenSharingUserIds,
+    voiceSidebarControls,
+    exportChannelId:
+      activeChannel && activeChannel.type !== 'voice' ? activeChannelId : null,
+  }
+
   return (
     <AppChrome>
       <>
-        <div className="app-shell app-shell--server dakinis-shell">
+        <div className="app-shell app-shell--server app-shell--conversation-first dakinis-shell">
           <ServerSidebar
             servers={servers}
             activeServerId={id}
@@ -69,42 +103,15 @@ export default function ServerViewLayout(props) {
             workspaceAction={() => navigate('/workspace')}
           />
           <ChannelList
-            serverName={serverName}
-            serverTag={serverTag}
-            categories={categories}
-            channels={channels}
-            activeChannelId={activeChannelId}
+            {...channelListProps}
             onSelectChannel={setActiveChannelId}
-            onCreateChannel={createChannel}
-            onCreateCategory={createCategory}
-            onDeleteCategory={deleteCategory}
-            onDeleteChannel={deleteChannel}
-            onMoveChannel={moveChannel}
-            onMoveCategory={moveCategory}
-            collapsedCategories={collapsedCategories}
-            onToggleCategory={toggleCategoryCollapse}
-            user={user}
-            onLogout={signOut}
-            onOpenUserSettings={() => {
-              setUserSettingsSection('profile')
-              setUserSettingsOpen(true)
-            }}
-            onOpenServerSettings={() => setServerSettingsOpen(true)}
-            onOpenAdminDashboard={() => navigate('/admin')}
-            onSetAppearOnline={setAppearOnline}
-            schedulerStreamerUsername={import.meta.env.VITE_SCHEDULER_STREAMER_USERNAME}
-            voicePresence={voicePresence}
-            voiceScreenSharingUserIds={voiceScreenSharingUserIds}
-            voiceSidebarControls={voiceSidebarControls}
-            exportChannelId={
-              activeChannel && activeChannel.type !== 'voice' ? activeChannelId : null
-            }
           />
           <Chat
             serverId={id}
             channelId={activeChannelId}
             channelName={activeChannel?.name}
             channelType={activeChannel?.type}
+            serverName={serverName}
             user={user}
             members={members}
             emojis={emojis}
@@ -116,6 +123,8 @@ export default function ServerViewLayout(props) {
             rtcVoiceChannelName={rtcVoiceChannelMeta?.name}
             onOpenChannelSettings={() => setChannelSettingsOpen(true)}
             onOpenMembersPanel={showInlineMembersPanel ? undefined : openMembersPanel}
+            onOpenChannelsDrawer={openChannelsDrawer}
+            onOpenServerSettings={() => setServerSettingsOpen(true)}
             membersCount={members.length}
           />
           {showInlineMembersPanel && (
@@ -134,6 +143,18 @@ export default function ServerViewLayout(props) {
             </div>
           )}
         </div>
+
+        <ChannelsDrawer
+          open={channelsDrawerOpen}
+          onClose={closeChannelsDrawer}
+          title={serverName || t('channelList.channelsToolbar')}
+        >
+          <ChannelList
+            {...channelListProps}
+            onSelectChannel={selectChannelFromDrawer}
+            compactHeader
+          />
+        </ChannelsDrawer>
 
         {!showInlineMembersPanel && (
           <MembersDrawer open={membersDrawerOpen} onClose={closeMembersPanel}>
@@ -154,6 +175,12 @@ export default function ServerViewLayout(props) {
             />
           </MembersDrawer>
         )}
+
+        <MobileBottomNav
+          activeServerId={id}
+          serverName={serverName}
+          onOpenCommunity={openChannelsDrawer}
+        />
 
         {toast && (
           <div className="toast" role="status">

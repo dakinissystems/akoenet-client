@@ -26,6 +26,9 @@ export default function Chat({
   onRegisterVoiceSidebarControls,
   onOpenChannelSettings,
   onOpenMembersPanel,
+  onOpenChannelsDrawer,
+  onOpenServerSettings,
+  serverName,
   membersCount = 0,
 }) {
   const { t } = useTranslation()
@@ -44,6 +47,15 @@ export default function Chat({
         <div className="chat-empty-hero">
           <p className="chat-empty-title">{t('chat.emptyChoose')}</p>
           <p className="chat-empty-sub">{t('chat.emptyHint')}</p>
+          {typeof onOpenChannelsDrawer === 'function' ? (
+            <button
+              type="button"
+              className="btn primary chat-empty-open-channels"
+              onClick={onOpenChannelsDrawer}
+            >
+              {t('chat.openChannels', { defaultValue: 'Browse channels' })}
+            </button>
+          ) : null}
         </div>
       </main>
     )
@@ -84,6 +96,7 @@ export default function Chat({
       onDrop={chat.onChatDrop}
     >
       <ChatHeader
+        serverName={serverName}
         channelName={channelName}
         isVoice={isVoice}
         isForum={isForum}
@@ -94,6 +107,8 @@ export default function Chat({
         refreshLatestMessages={chat.refreshLatestMessages}
         onOpenChannelSettings={onOpenChannelSettings}
         onOpenMembersPanel={onOpenMembersPanel}
+        onOpenChannelsDrawer={onOpenChannelsDrawer}
+        onOpenServerSettings={onOpenServerSettings}
         t={t}
       />
 

@@ -78,11 +78,23 @@ function describeSchedulerError(data, tr) {
   }
 }
 
+function isLiveSoon(start) {
+  if (!start) return false
+  const t = new Date(start).getTime()
+  if (!Number.isFinite(t)) return false
+  const now = Date.now()
+  return t <= now + 15 * 60 * 1000 && t >= now - 30 * 60 * 1000
+}
+
 /**
  * @param {object} props
  * @param {string} [props.streamerUsername] Optional override (e.g. VITE_SCHEDULER_STREAMER_USERNAME). Otherwise the backend uses the signed-in user's Twitch login.
+ * @param {'sidebar'|'banner'} [props.variant]
  */
-export default function SchedulerUpcomingWidget({ streamerUsername: streamerUsernameOverride }) {
+export default function SchedulerUpcomingWidget({
+  streamerUsername: streamerUsernameOverride,
+  variant = 'sidebar',
+}) {
   const { t } = useTranslation()
   const { loading: authLoading } = useAuth()
   const [loading, setLoading] = useState(true)
@@ -92,6 +104,7 @@ export default function SchedulerUpcomingWidget({ streamerUsername: streamerUser
   const [error, setError] = useState(null)
   /** @type {{ title: string, body: string } | null} */
   const [schedulerErrorDetail, setSchedulerErrorDetail] = useState(null)
+  const [expanded, setExpanded] = useState(false)
 
   const load = useCallback(async () => {
     if (authLoading) return
@@ -136,85 +149,108 @@ export default function SchedulerUpcomingWidget({ streamerUsername: streamerUser
     load()
   }, [load])
 
-  if (authLoading) {
+  // Hide empty / non-actionable shells — conversation keeps the space.
+  if (authLoading || loading) return null
+  if (error === 'missing_streamer' && !String(streamerUsernameOverride || '').trim()) return null
+  if (error === 'scheduler_api_not_configured') return null
+  if (error === 'fetch_failed') return null
+  if (error === 'scheduler_proxy_failed') return null
+  if (!error && events.length === 0 && !formatted) return null
+
+  const next = events[0]
+  const nextTitle = next ? schedulerEventTitle(next, t) : ''
+  const nextStart = next ? schedulerEventStart(next) : null
+  const nextWhen = nextStart
+    ? new Date(nextStart).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
+    : ''
+  const live = next ? isLiveSoon(nextStart) : false
+  const nextLink = next ? schedulerEventLink(next) : ''
+
+  if (events.length > 0) {
+    const forceOpen = variant === 'banner' ? expanded || live : expanded
     return (
-      <section className="scheduler-widget scheduler-widget--muted" aria-label={t('schedulerWidget.ariaStreams')}>
-        <div className="scheduler-widget-head">{t('schedulerWidget.headStreams')}</div>
-        <p className="scheduler-widget-hint muted">{t('schedulerWidget.loading')}</p>
+      <section
+        className={`scheduler-widget scheduler-widget--compact${live ? ' scheduler-widget--live' : ''}`}
+        aria-label={t('schedulerWidget.ariaUpcoming')}
+      >
+        <button
+          type="button"
+          className="scheduler-widget-chip"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={forceOpen}
+        >
+          <span className="scheduler-widget-chip-dot" aria-hidden="true" />
+          <span className="scheduler-widget-chip-text">
+            {live
+              ? t('schedulerWidget.liveNow', { defaultValue: 'Live' })
+              : t('schedulerWidget.nextStream', { defaultValue: 'Next' })}
+            {nextTitle ? ` · ${nextTitle}` : ''}
+            {nextWhen && !live ? ` · ${nextWhen}` : ''}
+          </span>
+          <span className="scheduler-widget-chip-count" aria-hidden="true">
+            {events.length > 1 && !forceOpen ? `+${events.length - 1}` : forceOpen ? '▴' : '▾'}
+          </span>
+        </button>
+        {forceOpen ? (
+          <div className="scheduler-widget-compact-body">
+            <ul className="scheduler-widget-events">
+              {events.slice(0, 5).map((ev) => {
+                const title = schedulerEventTitle(ev, t)
+                const link = schedulerEventLink(ev)
+                const start = schedulerEventStart(ev)
+                const when = start
+                  ? new Date(start).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
+                  : ''
+                return (
+                  <li key={ev.id ?? ev.event_id ?? `${start ?? 'na'}-${title}`} className="scheduler-widget-event">
+                    <div className="scheduler-widget-event-title">{title}</div>
+                    {when ? <div className="scheduler-widget-event-when muted small">{when}</div> : null}
+                    {link ? (
+                      <div className="scheduler-widget-event-actions">
+                        <button
+                          type="button"
+                          className="btn ghost small"
+                          onClick={() => {
+                            window.dispatchEvent(
+                              new CustomEvent('akoenet-composer-insert', { detail: { text: link } })
+                            )
+                          }}
+                        >
+                          {t('schedulerWidget.insertLink')}
+                        </button>
+                      </div>
+                    ) : null}
+                  </li>
+                )
+              })}
+            </ul>
+            {nextLink && live ? (
+              <button
+                type="button"
+                className="btn ghost small"
+                onClick={() => {
+                  window.dispatchEvent(new CustomEvent('akoenet-composer-insert', { detail: { text: nextLink } }))
+                }}
+              >
+                {t('schedulerWidget.insertLink')}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </section>
     )
   }
 
-  if (error === 'missing_streamer' && !String(streamerUsernameOverride || '').trim()) {
-    return (
-      <section className="scheduler-widget scheduler-widget--muted" aria-label={t('schedulerWidget.ariaStreams')}>
-        <div className="scheduler-widget-head">{t('schedulerWidget.headStreams')}</div>
-        <p className="scheduler-widget-hint">{t('schedulerWidget.missingStreamerHint')}</p>
-      </section>
-    )
-  }
-
+  // Fallback: formatted text only (no structured events)
   return (
-    <section className="scheduler-widget" aria-label={t('schedulerWidget.ariaUpcoming')}>
+    <section className="scheduler-widget scheduler-widget--compact" aria-label={t('schedulerWidget.ariaUpcoming')}>
       <div className="scheduler-widget-head">
         <span>{t('schedulerWidget.headUpcoming')}</span>
-        <button type="button" className="btn ghost small scheduler-widget-refresh" onClick={load} disabled={loading}>
-          {loading ? '…' : '↻'}
+        <button type="button" className="btn ghost small scheduler-widget-refresh" onClick={load}>
+          ↻
         </button>
       </div>
-      {error === 'scheduler_api_not_configured' && (
-        <p className="scheduler-widget-hint">{t('schedulerWidget.notConfiguredHint')}</p>
-      )}
-      {error === 'scheduler_proxy_failed' && !loading && schedulerErrorDetail && (
-        <div className="scheduler-widget-hint">
-          <strong>{schedulerErrorDetail.title}</strong>
-          <p className="scheduler-widget-hint muted" style={{ marginTop: '0.5rem' }}>
-            {schedulerErrorDetail.body}
-          </p>
-        </div>
-      )}
-      {error === 'fetch_failed' && !loading && (
-        <p className="scheduler-widget-hint">{t('schedulerWidget.fetchFailed')}</p>
-      )}
-      {!error && !loading && events.length > 0 && (
-        <ul className="scheduler-widget-events">
-          {events.slice(0, 10).map((ev, i) => {
-            const title = schedulerEventTitle(ev, t)
-            const link = schedulerEventLink(ev)
-            const start = schedulerEventStart(ev)
-            const when = start
-              ? new Date(start).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
-              : ''
-            return (
-              <li key={ev.id ?? ev.event_id ?? `${start ?? 'na'}-${title}`} className="scheduler-widget-event">
-                <div className="scheduler-widget-event-title">{title}</div>
-                {when ? <div className="scheduler-widget-event-when muted small">{when}</div> : null}
-                {link ? (
-                  <div className="scheduler-widget-event-actions">
-                    <button
-                      type="button"
-                      className="btn ghost small"
-                      onClick={() => {
-                        window.dispatchEvent(
-                          new CustomEvent('akoenet-composer-insert', { detail: { text: link } })
-                        )
-                      }}
-                    >
-                      {t('schedulerWidget.insertLink')}
-                    </button>
-                  </div>
-                ) : null}
-              </li>
-            )
-          })}
-        </ul>
-      )}
-      {!error && !loading && events.length === 0 && formatted && (
-        <pre className="scheduler-widget-body">{formatted}</pre>
-      )}
-      {!error && !loading && events.length === 0 && !formatted && (
-        <p className="scheduler-widget-hint muted">{t('schedulerWidget.noEvents')}</p>
-      )}
+      {formatted ? <pre className="scheduler-widget-body">{formatted}</pre> : null}
     </section>
   )
 }
