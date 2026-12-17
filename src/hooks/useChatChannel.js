@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useReducer, useRef
 import { useTranslation } from 'react-i18next'
 import api from '../services/api'
 import { getAccessToken } from '../services/session-store'
-import { getSocket } from '../services/socket'
+import { getSocket, onSocketReconnected } from '../services/socket'
 import { resolveImageUrl } from '../lib/resolveImageUrl'
 import { pickImageFileFromDevice } from '../services/mobile-media'
 import { getApiBaseUrl } from '../lib/apiBase'
@@ -273,9 +273,12 @@ export function useChatChannel({
     s.on('message_updated', onMessageUpdated)
     s.on('message_reactions_updated', onReactionsUpdated)
     s.on('channel_typing', onChannelTyping)
-    s.on('reconnect', onSocketReconnect)
+    const offReconnected = onSocketReconnected(s, () => {
+      s.emit('join_channel', channelId)
+      onSocketReconnect()
+    })
     return () => {
-      s.off('reconnect', onSocketReconnect)
+      offReconnected()
       s.off('receive_message', onReceiveMessage)
       s.off('message_deleted', onMessageDeleted)
       s.off('message_updated', onMessageUpdated)

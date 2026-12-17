@@ -14,6 +14,7 @@ import {
   summarizeWorkspaceMetrics,
 } from '../../workspace/platformMetricsSummary.js'
 import { DEVOPS_WINDOW_REGISTRY, devopsDefaultLayout } from './windowRegistry.js'
+import { setVisibleInterval } from '../../lib/visibleInterval.js'
 import './devops.css'
 
 const ADDON_ID = 'devops'
@@ -72,10 +73,9 @@ export default function DevOpsRoot() {
 
   useEffect(() => {
     void refresh()
-    const timer = setInterval(() => {
+    return setVisibleInterval(() => {
       void refresh()
     }, POLL_MS)
-    return () => clearInterval(timer)
   }, [refresh])
 
   const getViewport = useCallback(() => {

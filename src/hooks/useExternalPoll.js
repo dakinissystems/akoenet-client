@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { setVisibleInterval } from '../lib/visibleInterval.js'
 
 const caches = new Map()
 
@@ -6,7 +7,7 @@ function getCache(cacheKey, fetcher, intervalMs) {
   if (!caches.has(cacheKey)) {
     let snapshot = { data: null, error: null, status: 'idle' }
     const listeners = new Set()
-    let timer = null
+    let stopTimer = null
     let inflight = false
 
     const emit = () => {
@@ -34,14 +35,14 @@ function getCache(cacheKey, fetcher, intervalMs) {
       if (listeners.size === 1) {
         poll()
         if (intervalMs > 0) {
-          timer = setInterval(poll, intervalMs)
+          stopTimer = setVisibleInterval(poll, intervalMs)
         }
       }
       return () => {
         listeners.delete(listener)
         if (listeners.size === 0) {
-          if (timer) clearInterval(timer)
-          timer = null
+          stopTimer?.()
+          stopTimer = null
           caches.delete(cacheKey)
         }
       }

@@ -9,6 +9,7 @@ import {
   subscribePlaybackSession,
   toggleSessionPlay,
 } from "../services/playbackSession.js";
+import { setVisibleInterval } from "../../../lib/visibleInterval.js";
 import "../styles/media-player.css";
 
 /**
@@ -31,8 +32,7 @@ export function GlobalMediaMiniPlayer() {
 
   useEffect(() => {
     if (!visible || !session.isPlaying) return undefined;
-    const id = setInterval(() => setPositionMs(getSessionPositionMs()), 250);
-    return () => clearInterval(id);
+    return setVisibleInterval(() => setPositionMs(getSessionPositionMs()), 250);
   }, [visible, session.isPlaying, tick]);
 
   useEffect(() => {

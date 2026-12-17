@@ -1,11 +1,13 @@
+import { Suspense, lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import LegalTermsGate from '../components/LegalTermsGate'
 import Dashboard from './Dashboard'
 import Landing from './Landing'
-import InvitePage from './InvitePage'
 import { INVITE_QUERY_PARAM } from '../lib/invites'
+
+const InvitePage = lazy(() => import('./InvitePage'))
 
 export default function Home() {
   const { t } = useTranslation()
@@ -26,7 +28,17 @@ export default function Home() {
   }
 
   if (inviteFromQuery) {
-    return <InvitePage />
+    return (
+      <Suspense
+        fallback={
+          <div className="auth-page">
+            <p className="muted">{t('app.loadingAkoeNet')}</p>
+          </div>
+        }
+      >
+        <InvitePage />
+      </Suspense>
+    )
   }
 
   if (user) {

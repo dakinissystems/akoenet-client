@@ -9,10 +9,6 @@ import { useEffect } from 'react'
 import api from './services/api'
 import Home from './pages/Home'
 import Login from './pages/Login'
-import HubSsoPage from './pages/HubSsoPage'
-import Register from './pages/Register'
-import DashboardAdmin from './pages/DashboardAdmin'
-import InvitePage from './pages/InvitePage'
 import { initMobileIntegrations } from './services/mobile-integrations'
 import { initDesktopIntegrations } from './services/desktop-integrations'
 import { isTauri } from './lib/isTauri'
@@ -26,6 +22,10 @@ const pushTokenInFlight = new Set()
 const pushTokenSent = new Set()
 const pushTokenRetryAfter = new Map()
 
+const HubSsoPage = lazy(() => import('./pages/HubSsoPage'))
+const Register = lazy(() => import('./pages/Register'))
+const DashboardAdmin = lazy(() => import('./pages/DashboardAdmin'))
+const InvitePage = lazy(() => import('./pages/InvitePage'))
 const RegisterComplete = lazy(() => import('./pages/RegisterComplete'))
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
 const PasswordResetComplete = lazy(() => import('./pages/PasswordResetComplete'))
