@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-get-running-processes"
+description = "Allows listing running process executable names for optional desktop game activity detection."
+commands.allow = ["get_running_processes"]

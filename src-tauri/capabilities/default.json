@@ -12,6 +12,7 @@
     "notification:default",
     "process:default",
     "updater:default",
-    "log:default"
+    "log:default",
+    "allow-get-running-processes"
   ]
 }
