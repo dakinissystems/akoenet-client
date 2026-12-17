@@ -154,6 +154,7 @@ public/releases/desktop/*
 public/releases/*.exe
 public/releases/*.sig
 releases/android/*.aab
+releases/android/*.apk
 
 # Tauri updater signing (private key only — commit updater.pubkey public key)
 src-tauri/*-signer.key
@@ -163,6 +164,10 @@ src-tauri/.updater-private*
 android/app/build/
 android/build/
 android/.gradle/
+android/keystore.properties
+android/*.jks
+android/app/*.jks
+.vendor/
 src-tauri/target/
 src-tauri/src-tauri/
 
