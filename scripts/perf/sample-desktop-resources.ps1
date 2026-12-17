@@ -4,6 +4,7 @@
 .DESCRIPTION
   Lightweight Windows stub for docs/perf/BENCHMARK-VS-DISCORD.md.
   Does not attach debuggers or inject into targets — read-only process counters.
+  Run with Windows PowerShell 5.1+ or pwsh. Matches akoenet-desktop and Discord.
 #>
 param(
   [int]$DurationSec = 10,
