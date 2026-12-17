@@ -30,7 +30,7 @@ dependencies = [
 
 [[package]]
 name = "akoenet-desktop"
-version = "1.5.38"
+version = "1.5.39"
 dependencies = [
  "log",
  "serde",

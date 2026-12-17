@@ -1,6 +1,6 @@
 [package]
 name = "akoenet-desktop"
-version = "1.5.38"
+version = "1.5.39"
 description = "AkoeNet desktop"
 authors = ["Dakinis Systems"]
 edition = "2021"
