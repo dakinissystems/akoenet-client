@@ -171,6 +171,11 @@ android/app/*.jks
 src-tauri/target/
 src-tauri/src-tauri/
 
+# Local perf samples (keep docs/perf/results/.gitkeep)
+docs/perf/results/*
+!docs/perf/results/.gitkeep
+
+
 .env.production
 .env.local
 
