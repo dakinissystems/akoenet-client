@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import api from '../services/api'
-import { getSocket } from '../services/socket'
+import { getSocket, onSocketReconnected } from '../services/socket'
 import { getApiBaseUrl } from '../lib/apiBase'
 import { pickImageFileFromDevice } from '../services/mobile-media'
 import { getAccessToken } from '../services/session-store'
@@ -296,9 +296,12 @@ export function useDirectMessages(user) {
     socket.on('receive_direct_message', onMessage)
     socket.on('direct_typing', onTyping)
     socket.on('direct_message_updated', onUpdated)
-    socket.on('reconnect', onReconnect)
+    const offReconnected = onSocketReconnected(socket, () => {
+      socket.emit('join_direct_conversation', selectedConversationId)
+      onReconnect()
+    })
     return () => {
-      socket.off('reconnect', onReconnect)
+      offReconnected()
       socket.off('direct_typing', onTyping)
       socket.off('direct_message_updated', onUpdated)
       socket.off('receive_direct_message', onMessage)

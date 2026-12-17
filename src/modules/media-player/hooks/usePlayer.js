@@ -11,6 +11,7 @@ import {
   toggleSessionPlay,
 } from "../services/playbackSession.js";
 import { usePlayerStore } from "../store/playerStore.jsx";
+import { setVisibleInterval } from "../../../lib/visibleInterval.js";
 
 const POSITION_TICK_MS = 250;
 
@@ -50,10 +51,9 @@ export function usePlayer({ tracks = [] } = {}) {
 
   useEffect(() => {
     if (!isPlaying) return undefined;
-    const id = setInterval(() => {
+    return setVisibleInterval(() => {
       setPositionMs(getSessionPositionMs());
     }, POSITION_TICK_MS);
-    return () => clearInterval(id);
   }, [isPlaying]);
 
   const play = useCallback(async (track, seekSec = 0) => {

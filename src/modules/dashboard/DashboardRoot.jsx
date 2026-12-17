@@ -15,6 +15,7 @@ import {
   WIDGET_DEFS,
 } from './dashboardStorage.js'
 import { DASHBOARD_WINDOW_REGISTRY, dashboardDefaultLayout } from './windowRegistry.js'
+import { setVisibleInterval } from '../../lib/visibleInterval.js'
 import './dashboard.css'
 
 const ADDON_ID = 'dashboard'
@@ -73,10 +74,10 @@ export default function DashboardRoot() {
         })
     }
     load()
-    const timer = setInterval(load, 30000)
+    const stopPolling = setVisibleInterval(load, 30000)
     return () => {
       cancelled = true
-      clearInterval(timer)
+      stopPolling()
     }
   }, [])
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import api from '../services/api'
@@ -13,7 +13,8 @@ import WelcomeOnboardingModal from '../components/WelcomeOnboardingModal'
 import DashboardHomeHeader from '../components/DashboardHomeHeader'
 import DashboardJoinSection, { DashboardServerListSection } from '../components/DashboardJoinSection'
 import { hasSeenOnboarding } from '../lib/onboarding'
-import DashboardAdmin from './DashboardAdmin'
+
+const DashboardAdmin = lazy(() => import('./DashboardAdmin'))
 
 const PENDING_INVITE_KEY = 'akoenet_pending_invite'
 
@@ -251,7 +252,11 @@ export default function Dashboard() {
 
           <DashboardServerListSection loading={loading} servers={servers} navigate={navigate} t={t} />
 
-          {user?.is_admin ? <DashboardAdmin embedded /> : null}
+          {user?.is_admin ? (
+            <Suspense fallback={null}>
+              <DashboardAdmin embedded />
+            </Suspense>
+          ) : null}
         </div>
         <UserSettingsModal open={userSettingsOpen} onClose={() => setUserSettingsOpen(false)} />
         <WelcomeOnboardingModal open={welcomeOpen} onClose={() => setWelcomeOpen(false)} />

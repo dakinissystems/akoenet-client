@@ -19,6 +19,7 @@ import {
   summarizeWorkspaceMetrics,
 } from '../../workspace/platformMetricsSummary.js'
 import { MONITOR_WINDOW_REGISTRY, monitorDefaultLayout } from './windowRegistry.js'
+import { setVisibleInterval } from '../../lib/visibleInterval.js'
 import './monitor.css'
 
 const ADDON_ID = 'monitor'
@@ -128,10 +129,9 @@ export default function MonitorRoot() {
 
   useEffect(() => {
     void refresh()
-    const timer = setInterval(() => {
+    return setVisibleInterval(() => {
       void refresh()
     }, POLL_MS)
-    return () => clearInterval(timer)
   }, [refresh])
 
   const memPct = memoryPercent(client.memoryUsedMb, client.memoryLimitMb)

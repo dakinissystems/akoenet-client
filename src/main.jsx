@@ -1,7 +1,7 @@
 import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, HashRouter } from 'react-router-dom'
-import './i18n.js'
+import { i18nReady } from './i18n.js'
 import '@dakinissystems/shared-brand/tokens.css'
 import './index.css'
 import { applyTheme, loadTheme } from './lib/themePreferences.js'
@@ -141,8 +141,10 @@ function mountReactApp() {
   )
 }
 
-void bootstrapSessionEarly()
-  .catch((err) => reportError('bootstrapSessionEarly', err))
+void Promise.all([
+  bootstrapSessionEarly().catch((err) => reportError('bootstrapSessionEarly', err)),
+  i18nReady.catch((err) => reportError('i18n.init', err)),
+])
   .finally(() => {
     bootstrapThemeEarly()
     mountReactApp()

@@ -24,10 +24,18 @@ export function isCapacitorNative() {
 
 export async function addNativeAppStateListener(onActive) {
   if (typeof onActive !== 'function') return () => {}
+  return addNativeAppStateChangeListener((isActive) => {
+    if (isActive) onActive()
+  })
+}
+
+/** @param {(isActive: boolean) => void} onChange */
+export async function addNativeAppStateChangeListener(onChange) {
+  if (typeof onChange !== 'function') return () => {}
   if (!Capacitor?.isNativePlatform?.()) return () => {}
   if (!App?.addListener) return () => {}
   const handle = await App.addListener('appStateChange', ({ isActive }) => {
-    if (isActive) onActive()
+    onChange(Boolean(isActive))
   })
   return () => {
     try {

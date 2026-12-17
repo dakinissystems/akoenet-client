@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useEffectEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getSocket } from '../services/socket'
+import { getSocket, holdSocketInBackground } from '../services/socket'
 import {
   buildRemoteVoicePlaybackGraph,
   buildVoiceOutgoingGraph,
@@ -109,6 +109,10 @@ export function useVoiceRoom({
   const patchVoiceSession = useCallback((patch) => {
     dispatchVoiceSession({ type: 'patch', patch })
   }, [])
+  useEffect(() => {
+    if (!joined) return undefined
+    return holdSocketInBackground()
+  }, [joined])
   const setJoined = useCallback(
     (value) => patchVoiceSession((s) => ({ joined: typeof value === 'function' ? value(s.joined) : value })),
     [patchVoiceSession]
