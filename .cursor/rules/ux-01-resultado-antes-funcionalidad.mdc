@@ -1,0 +1,17 @@
+---
+description: UX-01 Dakinis — Resultado antes que funcionalidad (AkoeNet)
+globs: src/**/*.{jsx,js,tsx,ts,css},index.html
+alwaysApply: false
+---
+
+# UX-01 en AkoeNet
+
+Norma org: https://github.com/dakinissystems/dakinis-systems/blob/main/docs/ux/UX-01-resultado-antes-que-funcionalidad.md
+
+Al tocar UI de AkoeNet (chat, media, workspace, login, onboarding):
+
+- Preferir **una acción principal** visible (enviar mensaje, reproducir, unirse a sala) sobre paneles densos.
+- El primer viewport no debe explicar la arquitectura del ecosistema; debe dejar **hacer** algo útil.
+- Config / EQ / permisos avanzados → detrás de un paso secundario (sheet, menú), no bloqueando el valor.
+- Tras una acción (mensaje enviado, pista en cola, sala unida), deja claro el **siguiente paso** natural.
+- Prueba de 5 s: ¿qué hago? ¿qué introduzco? ¿qué obtengo?
