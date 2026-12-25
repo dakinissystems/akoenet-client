@@ -78,14 +78,6 @@ function describeSchedulerError(data, tr) {
   }
 }
 
-function isLiveSoon(start) {
-  if (!start) return false
-  const t = new Date(start).getTime()
-  if (!Number.isFinite(t)) return false
-  const now = Date.now()
-  return t <= now + 15 * 60 * 1000 && t >= now - 30 * 60 * 1000
-}
-
 /**
  * @param {object} props
  * @param {string} [props.streamerUsername] Optional override (e.g. VITE_SCHEDULER_STREAMER_USERNAME). Otherwise the backend uses the signed-in user's Twitch login.
@@ -105,10 +97,12 @@ export default function SchedulerUpcomingWidget({
   /** @type {{ title: string, body: string } | null} */
   const [schedulerErrorDetail, setSchedulerErrorDetail] = useState(null)
   const [expanded, setExpanded] = useState(false)
+  const [liveOnTwitch, setLiveOnTwitch] = useState(false)
+  const [liveOnKick, setLiveOnKick] = useState(false)
+  const [liveUrl, setLiveUrl] = useState('')
 
   const load = useCallback(async () => {
     if (authLoading) return
-    setLoading(true)
     setError(null)
     setSchedulerErrorDetail(null)
     const override = String(streamerUsernameOverride || '').trim()
@@ -119,17 +113,26 @@ export default function SchedulerUpcomingWidget({
       if (data?.scheduler_configured === false) {
         setFormatted('')
         setEvents([])
+        setLiveOnTwitch(false)
+        setLiveOnKick(false)
+        setLiveUrl('')
         setError('scheduler_api_not_configured')
         return
       }
       setFormatted(data?.formatted || '')
       setEvents(Array.isArray(data?.events) ? data.events : [])
+      setLiveOnTwitch(Boolean(data?.liveOnTwitch))
+      setLiveOnKick(Boolean(data?.liveOnKick))
+      setLiveUrl(String(data?.twitchStreamUrl || data?.kickStreamUrl || '').trim())
     } catch (e) {
       const status = e.response?.status
       const resData = e.response?.data
       const code = resData?.code
       setFormatted('')
       setEvents([])
+      setLiveOnTwitch(false)
+      setLiveOnKick(false)
+      setLiveUrl('')
       if (status === 400 && code === 'MISSING_STREAMER_USERNAME') {
         setError('missing_streamer')
       } else if (status === 503) {
@@ -147,6 +150,8 @@ export default function SchedulerUpcomingWidget({
 
   useEffect(() => {
     load()
+    const timer = setInterval(load, 30000)
+    return () => clearInterval(timer)
   }, [load])
 
   // Hide empty / non-actionable shells — conversation keeps the space.
@@ -155,18 +160,24 @@ export default function SchedulerUpcomingWidget({
   if (error === 'scheduler_api_not_configured') return null
   if (error === 'fetch_failed') return null
   if (error === 'scheduler_proxy_failed') return null
-  if (!error && events.length === 0 && !formatted) return null
+  const live = Boolean(liveOnTwitch || liveOnKick)
+  if (!error && events.length === 0 && !formatted && !live) return null
 
   const next = events[0]
-  const nextTitle = next ? schedulerEventTitle(next, t) : ''
+  const nextTitle = next
+    ? schedulerEventTitle(next, t)
+    : liveOnTwitch
+      ? 'Twitch'
+      : liveOnKick
+        ? 'Kick'
+        : ''
   const nextStart = next ? schedulerEventStart(next) : null
   const nextWhen = nextStart
     ? new Date(nextStart).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
     : ''
-  const live = next ? isLiveSoon(nextStart) : false
-  const nextLink = next ? schedulerEventLink(next) : ''
+  const nextLink = liveUrl || (next ? schedulerEventLink(next) : '')
 
-  if (events.length > 0) {
+  if (events.length > 0 || live) {
     const forceOpen = variant === 'banner' ? expanded || live : expanded
     return (
       <section
