@@ -21,14 +21,14 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: "22"
+          node-version: "22.24.0"
           registry-url: https://npm.pkg.github.com
           scope: "@dakinissystems"
       - name: Ensure npm with edgesOut fix
         run: npm install -g npm@11.6.2
       - name: Install from GitHub Packages
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
+          NODE_AUTH_TOKEN: ${{ github.event_name == 'pull_request' && github.token || secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
           set -euo pipefail
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
@@ -51,14 +51,14 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: "22"
+          node-version: "22.24.0"
           registry-url: https://npm.pkg.github.com
           scope: "@dakinissystems"
       - name: Ensure npm with edgesOut fix
         run: npm install -g npm@11.6.2
       - name: Install (omit dev)
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
+          NODE_AUTH_TOKEN: ${{ github.event_name == 'pull_request' && github.token || secrets.NODE_AUTH_TOKEN != '' && secrets.NODE_AUTH_TOKEN || github.token }}
         run: |
           set -euo pipefail
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"

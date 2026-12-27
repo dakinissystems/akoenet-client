@@ -37,7 +37,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: "22"
+          node-version: "22.24.0"
           registry-url: https://npm.pkg.github.com
           scope: "@dakinissystems"
           # No package-lock.json in this repo — do not set cache: npm (setup-node fails).
