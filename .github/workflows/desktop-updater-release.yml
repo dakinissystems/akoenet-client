@@ -40,7 +40,7 @@ jobs:
           node-version: "22.24.0"
           registry-url: https://npm.pkg.github.com
           scope: "@dakinissystems"
-          # No package-lock.json in this repo — do not set cache: npm (setup-node fails).
+          cache: npm
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> "$NPM_CONFIG_USERCONFIG"
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
 
       - name: Verify version sync
         run: npm run verify-versions
